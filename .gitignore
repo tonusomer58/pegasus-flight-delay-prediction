@@ -1,0 +1,24 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Environment variables & API keys
+.env
+kaggle.json
+
+# Raw and processed datasets (large files)
+data/raw/*.csv
+data/raw/*.parquet
+data/processed/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
