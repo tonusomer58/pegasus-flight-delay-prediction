@@ -73,3 +73,28 @@ python scripts/preprocess.py
 * **Dosya Boyutu:** 64.26 MB (ZSTD sıkıştırmalı Parquet, ~%91 disk tasarrufu)
 * **İşlem Süresi:** ~7.8 saniye (DuckDB optimize motoru)
 * **Hedef Değişken (`is_delayed`):** %17.88 gecikmeli (>=15 dk), %82.12 zamanında/erken (1:4.59 sınıf dengesizliği)
+
+---
+
+## 🤖 4. Aşama: Model Eğitimi ve Değerlendirme (scripts/train.py)
+
+Temizlenmiş 6.88 milyon uçuş kaydı üzerinde sınıf dengesizliği optimizasyonlu (`scale_pos_weight=4.59`) LightGBM veya XGBoost modelini eğiten, kapsamlı metrikleri değerlendiren ve modeli serileştiren betik:
+
+```bash
+python scripts/train.py
+```
+
+### Parametreler:
+* `--model-type`: Kullanılacak algoritma (`lgbm` veya `xgboost`, varsayılan: `lgbm`).
+* `--n-estimators`: Ağaç sayısı (varsayılan: 150).
+* `--scale-pos-weight`: Dengesizlik ağırlığı (varsayılan: 4.59).
+* `--output-model`: Modelin kaydedileceği yol (varsayılan: `saved_models/lgbm_delay_model.joblib`).
+* `--output-report`: Değerlendirme raporu çıktısı (varsayılan: `reports/model_evaluation.md`).
+
+### 📊 Model Performans Metrikleri:
+* **ROC-AUC:** `0.7458`
+* **PR-AUC (Average Precision):** `0.4506` (Taban çizgi 0.1788'e göre ~2.5x kazanç)
+* **Recall (Rötar Yakalama Oranı):** `%72.01` (Gerçek rötarların %72'si başarıyla yakalandı)
+* **Precision:** `%29.26`
+* **F1-Score:** `0.4161`
+* **Eğitim Süresi:** ~35 saniye (5.5M train / 1.37M test, n_jobs=-1)
