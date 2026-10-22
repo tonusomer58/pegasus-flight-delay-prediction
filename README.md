@@ -41,3 +41,35 @@ python scripts/download_data.py
 | `airports.csv` | 0.02 MB | 323 | 7 | Havalimanı Kodları ve Koordinatları |
 | `airlines.csv` | 0.00 MB | 15 | 2 | Havayolu Şirket Kodları ve İsimleri |
 | **Toplam** | **713.08 MB** | **7,010,751 satır** | - | **5 CSV Dosyası (~0.70 GB)** |
+
+---
+
+## 📈 2. Aşama: Keşifsel Veri Analizi (scripts/eda.py)
+
+DuckDB motoru destekli `scripts/eda.py` betiği, 7 milyondan fazla uçuş kaydı üzerinde saniyeler içinde istatistiksel analizler üretir ve `reports/eda_report.md` raporunu oluşturur:
+
+```bash
+python scripts/eda.py
+```
+
+---
+
+## ⚙️ 3. Aşama: Veri Ön İşleme & Özellik Mühendisliği (scripts/preprocess.py)
+
+Tüm ham uçuş verilerini temizleyen, şemalarını hizalayan, havacılık alanına özgü öznitelikler (cyclic time, airport congestion index, leakage-free Bayesian target encoding, peak hour slots) türeten ve disk/RAM optimizasyonlu Parquet formatında kaydeden betik:
+
+```bash
+python scripts/preprocess.py
+```
+
+### Parametreler:
+* `--output`: Çıktı Parquet dosyasının konumu (varsayılan: `data/processed/clean_flights.parquet`).
+* `--threads`: DuckDB paralel çalışan iş parçacığı sayısı (varsayılan: 4).
+* `--memory-limit`: DuckDB maksimum bellek limiti (varsayılan: `6GB`).
+
+### 📊 Üretilen Veri Seti Özeti (data/processed/clean_flights.parquet):
+* **Toplam Satır Sayısı:** 6,879,239 uçuş (iptal ve yönlendirmeler filtrelenmiş)
+* **Toplam Sütun Sayısı:** 22 öznitelik
+* **Dosya Boyutu:** 64.26 MB (ZSTD sıkıştırmalı Parquet, ~%91 disk tasarrufu)
+* **İşlem Süresi:** ~7.8 saniye (DuckDB optimize motoru)
+* **Hedef Değişken (`is_delayed`):** %17.88 gecikmeli (>=15 dk), %82.12 zamanında/erken (1:4.59 sınıf dengesizliği)
