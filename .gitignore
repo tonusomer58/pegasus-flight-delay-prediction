@@ -21,4 +21,5 @@ data/processed/
 .vscode/
 .idea/
 .DS_Store
-Thumbs.db
+# Test screenshots
+src/ui/static/*.png

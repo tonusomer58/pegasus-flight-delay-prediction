@@ -1,0 +1,57 @@
+<svg width="28" height="20" viewBox="0 0 28 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M26 0H2C0.89543 0 0 0.89543 0 2V18C0 19.1046 0.89543 20 2 20H26C27.1046 20 28 19.1046 28 18V2C28 0.89543 27.1046 0 26 0Z" fill="white"/>
+<mask id="mask0_4885_8196" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="28" height="20">
+<path d="M26 0H2C0.89543 0 0 0.89543 0 2V18C0 19.1046 0.89543 20 2 20H26C27.1046 20 28 19.1046 28 18V2C28 0.89543 27.1046 0 26 0Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_4885_8196)">
+<path d="M28 0H0V5.33333H28V0Z" fill="#DD172C"/>
+</g>
+<mask id="mask1_4885_8196" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="28" height="20">
+<path d="M26 0H2C0.89543 0 0 0.89543 0 2V18C0 19.1046 0.89543 20 2 20H26C27.1046 20 28 19.1046 28 18V2C28 0.89543 27.1046 0 26 0Z" fill="white"/>
+</mask>
+<g mask="url(#mask1_4885_8196)">
+<path d="M28 14.6667H0V20H28V14.6667Z" fill="#DD172C"/>
+</g>
+<mask id="mask2_4885_8196" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="28" height="20">
+<path d="M26 0H2C0.89543 0 0 0.89543 0 2V18C0 19.1046 0.89543 20 2 20H26C27.1046 20 28 19.1046 28 18V2C28 0.89543 27.1046 0 26 0Z" fill="white"/>
+</mask>
+<g mask="url(#mask2_4885_8196)">
+<path d="M28 5.33333H0V14.6667H28V5.33333Z" fill="#FFD133"/>
+</g>
+<mask id="mask3_4885_8196" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="28" height="20">
+<path d="M26 0H2C0.89543 0 0 0.89543 0 2V18C0 19.1046 0.89543 20 2 20H26C27.1046 20 28 19.1046 28 18V2C28 0.89543 27.1046 0 26 0Z" fill="white"/>
+</mask>
+<g mask="url(#mask3_4885_8196)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M7.33203 9.33333H8.66536V10H7.33203V9.33333Z" fill="#FFEDB1"/>
+</g>
+<mask id="mask4_4885_8196" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="28" height="20">
+<path d="M26 0H2C0.89543 0 0 0.89543 0 2V18C0 19.1046 0.89543 20 2 20H26C27.1046 20 28 19.1046 28 18V2C28 0.89543 27.1046 0 26 0Z" fill="white"/>
+</mask>
+<g mask="url(#mask4_4885_8196)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M8.36133 9.00166L8.44518 11.3192C8.42048 11.5791 8.30062 11.815 8.12419 11.9939C7.94687 12.1737 7.71161 12.297 7.45353 12.3265C7.11753 12.3258 6.82289 12.2175 6.60466 12.0347C6.3862 11.8517 6.24594 11.5947 6.22197 11.307L6.07812 9.58086L8.36133 9.00166Z" stroke="#A41517" stroke-width="0.666667"/>
+</g>
+<mask id="mask5_4885_8196" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="28" height="20">
+<path d="M26 0H2C0.89543 0 0 0.89543 0 2V18C0 19.1046 0.89543 20 2 20H26C27.1046 20 28 19.1046 28 18V2C28 0.89543 27.1046 0 26 0Z" fill="white"/>
+</mask>
+<g mask="url(#mask5_4885_8196)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M6 10H8.66667V10.6667H8L7.33333 12L6.66667 10.6667H6V10Z" fill="#A41517"/>
+</g>
+<mask id="mask6_4885_8196" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="28" height="20">
+<path d="M26 0H2C0.89543 0 0 0.89543 0 2V18C0 19.1046 0.89543 20 2 20H26C27.1046 20 28 19.1046 28 18V2C28 0.89543 27.1046 0 26 0Z" fill="white"/>
+</mask>
+<g mask="url(#mask6_4885_8196)">
+<path d="M5.33333 8H4V12.6667H5.33333V8Z" fill="#A41517"/>
+</g>
+<mask id="mask7_4885_8196" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="28" height="20">
+<path d="M26 0H2C0.89543 0 0 0.89543 0 2V18C0 19.1046 0.89543 20 2 20H26C27.1046 20 28 19.1046 28 18V2C28 0.89543 27.1046 0 26 0Z" fill="white"/>
+</mask>
+<g mask="url(#mask7_4885_8196)">
+<path d="M10.6654 8H9.33203V12.6667H10.6654V8Z" fill="#A41517"/>
+</g>
+<mask id="mask8_4885_8196" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="28" height="20">
+<path d="M26 0H2C0.89543 0 0 0.89543 0 2V18C0 19.1046 0.89543 20 2 20H26C27.1046 20 28 19.1046 28 18V2C28 0.89543 27.1046 0 26 0Z" fill="white"/>
+</mask>
+<g mask="url(#mask8_4885_8196)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M6 7.33333C6 6.96515 6.3059 6.66667 6.67291 6.66667H7.99375C8.36539 6.66667 8.66667 6.96258 8.66667 7.33333V7.66355C8.66667 7.84936 8.52329 8 8.33968 8H6.32699C6.1464 8 6 7.85731 6 7.66355V7.33333Z" fill="#A41517"/>
+</g>
+</svg>

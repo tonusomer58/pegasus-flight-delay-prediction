@@ -19,9 +19,10 @@ from typing import Dict, List
 import joblib
 import numpy as np
 import pandas as pd
+import urllib.request
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from src.api.schemas import (
@@ -336,6 +337,74 @@ async def predict_batch_flights(request: BatchPredictionRequest):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Toplu tahmin hatası: {str(e)}",
         )
+
+
+# Pegasus Async Widget Servisi (405 engelleme ve temiz yanıt)
+@app.post("/widget-service/get-async-widget")
+@app.get("/widget-service/get-async-widget")
+async def get_async_widget():
+    return Response(content="", media_type="text/html")
+
+
+@app.get("/apint/BestDeals/GetCitiesForBestDeals")
+async def get_best_deals_cities():
+    return JSONResponse(content={"cities": []})
+
+
+@app.get("/apint/pm/dep/{lang}")
+@app.get("/apint/pm/dep/{lang}/{city}")
+async def get_pm_dep(lang: str, city: str = ""):
+    return JSONResponse(content={"list": []})
+
+
+@app.post("/post/header/announcement")
+@app.get("/post/header/announcement")
+async def get_announcement():
+    return JSONResponse(content={"announcements": []})
+
+
+# Dinamik Varlık (Asset/File) Yerel Sunucu ve Canlı Önbellek Fallback Yönlendiricileri
+@app.get("/assets/{asset_path:path}")
+async def serve_or_proxy_asset(asset_path: str):
+    local_path = STATIC_DIR / "assets" / asset_path
+    if local_path.is_file():
+        return FileResponse(str(local_path))
+    # Canlı Pegasus sunucusundan indir ve yerel olarak önbelleğe al
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Referer": "https://www.flypgs.com/"}
+    for base_url in ["https://www.flypgs.com/assets/", "https://cdnp.flypgs.com/assets/"]:
+        try:
+            req = urllib.request.Request(base_url + asset_path, headers=headers)
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                if resp.status == 200:
+                    data = resp.read()
+                    local_path.parent.mkdir(parents=True, exist_ok=True)
+                    local_path.write_bytes(data)
+                    ct = resp.headers.get("Content-Type", "application/octet-stream")
+                    return Response(content=data, media_type=ct)
+        except Exception:
+            continue
+    raise HTTPException(status_code=404, detail="Asset not found")
+
+
+@app.get("/files/{file_path:path}")
+async def serve_or_proxy_file(file_path: str):
+    local_path = STATIC_DIR / "files" / file_path
+    if local_path.is_file():
+        return FileResponse(str(local_path))
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Referer": "https://www.flypgs.com/"}
+    for base_url in ["https://cdnp.flypgs.com/files/", "https://www.flypgs.com/files/"]:
+        try:
+            req = urllib.request.Request(base_url + file_path, headers=headers)
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                if resp.status == 200:
+                    data = resp.read()
+                    local_path.parent.mkdir(parents=True, exist_ok=True)
+                    local_path.write_bytes(data)
+                    ct = resp.headers.get("Content-Type", "application/octet-stream")
+                    return Response(content=data, media_type=ct)
+        except Exception:
+            continue
+    raise HTTPException(status_code=404, detail="File not found")
 
 
 # Static UI Montajı (Pegasus Web Arayüzü / flypgs.com)

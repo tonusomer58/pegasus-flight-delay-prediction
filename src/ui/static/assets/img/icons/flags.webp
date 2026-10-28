@@ -1,0 +1,108 @@
+﻿<!DOCTYPE html>
+<!--[if lte IE 7]>     <html class="no-js lt-ie9 lt-ie8" lang="tr" dir="ltr"> <![endif]-->
+<!--[if IE 8]>         <html class="no-js lt-ie9" lang="tr" dir="ltr"> <![endif]-->
+<!--[if IE 9]>         <html class="no-js" lang="tr" dir="ltr"> <![endif]-->
+<!--[if gt IE 9]><!-->
+<html class="no-js" lang="tr" dir="ltr">
+<!--<![endif]-->
+<head>
+    <title>Pegasus</title>
+    <meta name="robots" content="noindex">
+    <meta name="robots" content="nofollow">
+    <meta name="robots" content="noarchive">
+    <meta name="googlebot" content="noindex, nofollow">
+    <meta name="googlebot" content="noarchive">
+    <meta name="googlebot" content="nosnippet">
+    <meta name="googlebot" content="noodp">
+    <meta name="msnbot" content="noindex, nofollow">
+    <meta name="msnbot" content="noarchive">
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge; chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <meta http-equiv="refresh" content="10;URL=/">
+
+
+    <link href="/Assets/Web/build/assets/styles/main.css" rel="stylesheet" />
+
+    <style type="text/css">
+        body {
+            background-image: url("/Assets/Web/build/assets/images/content/parallax-background-1.jpg");
+            background-size: cover;
+        }
+
+
+        .cloud {
+            height: 600px;
+        }
+
+        .aircraft {
+            width: 600px;
+            margin: 85px auto 0 auto;
+        }
+
+            .aircraft img {
+                height: auto;
+            }
+
+        .pgs-wrap {
+            padding-top: 200px;
+        }
+
+        .logo {
+            width: 250px;
+            text-align: center;
+            margin: 35px auto;
+        }
+
+            .logo img {
+                width: 200px;
+            }
+
+        @media (max-width: 767px) {
+            .aircraft img {
+                width: 312px;
+            }
+
+            .aircraft {
+                height: 360px;
+            }
+        }
+    </style>
+
+
+</head>
+<body class="404">
+
+
+    <section class="cloud relative">
+        <div class="pgs-wrap  text-center">
+
+
+            <div class="aircraft">
+                <img src="/Assets/Web/build/assets/images/content/parallax-fly.png" alt="" class="img-responsive ">
+
+            </div>
+
+            <div class="p-t-20">
+                
+                <p class="text-bold text-sm-16 text-12">please wait while you are redirected</p>
+
+                <p class="text-bold text-sm-16 text-12">Lütfen bekleyiniz anasayfa yönlendiriliyorsunuz</p>
+
+            </div>
+
+
+        </div>
+    </section>
+
+
+
+</body>
+</html>
+<script id="f5_cspm">(function(){var f5_cspm={f5_p:'DJOCLHLDIBMBNLPEFLKPPDNLDBLJPCGFJHPMMGMKALDCNGAGPNHDJHCLHKMHAMBFLEEBFAAEAAEBNNKIJJFACFHDAAKBPPGONPCLNGMFCDJJDFNENCKIGCCCDDBCOGDB',setCharAt:function(str,index,chr){if(index>str.length-1)return str;return str.substr(0,index)+chr+str.substr(index+1);},get_byte:function(str,i){var s=(i/16)|0;i=(i&15);s=s*32;return((str.charCodeAt(i+16+s)-65)<<4)|(str.charCodeAt(i+s)-65);},set_byte:function(str,i,b){var s=(i/16)|0;i=(i&15);s=s*32;str=f5_cspm.setCharAt(str,(i+16+s),String.fromCharCode((b>>4)+65));str=f5_cspm.setCharAt(str,(i+s),String.fromCharCode((b&15)+65));return str;},set_latency:function(str,latency){latency=latency&0xffff;str=f5_cspm.set_byte(str,40,(latency>>8));str=f5_cspm.set_byte(str,41,(latency&0xff));str=f5_cspm.set_byte(str,35,2);return str;},wait_perf_data:function(){try{var wp=window.performance.timing;if(wp.loadEventEnd>0){var res=wp.loadEventEnd-wp.navigationStart;if(res<60001){var cookie_val=f5_cspm.set_latency(f5_cspm.f5_p,res);window.document.cookie='f5avr0128876659aaaaaaaaaaaaaaaa_cspm_='+encodeURIComponent(cookie_val)+';path=/;'+'';}
+return;}}
+catch(err){return;}
+setTimeout(f5_cspm.wait_perf_data,100);return;},go:function(){var chunk=window.document.cookie.split(/\s*;\s*/);for(var i=0;i<chunk.length;++i){var pair=chunk[i].split(/\s*=\s*/);if(pair[0]=='f5_cspm'&&pair[1]=='1234')
+{var d=new Date();d.setTime(d.getTime()-1000);window.document.cookie='f5_cspm=;expires='+d.toUTCString()+';path=/;'+';';setTimeout(f5_cspm.wait_perf_data,100);}}}}
+f5_cspm.go();}());</script>
