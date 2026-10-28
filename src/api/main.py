@@ -22,6 +22,7 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from src.api.schemas import (
     BatchPredictionRequest,
@@ -42,6 +43,7 @@ logger = logging.getLogger("api")
 # Dizinler ve Model Yolu
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 MODEL_PATH = PROJECT_ROOT / "saved_models" / "lgbm_delay_model.joblib"
+STATIC_DIR = PROJECT_ROOT / "src" / "ui" / "static"
 
 # Global Model Deposu (Lifespan ile yönetilir)
 app_state: Dict = {
@@ -171,7 +173,7 @@ def determine_risk_and_action(prob: float):
     return risk_level, action
 
 
-@app.get("/", tags=["Genel"])
+@app.get("/api/info", tags=["Genel"])
 async def root():
     """Servis karşılama ve temel durum bilgisi."""
     return {
@@ -334,3 +336,9 @@ async def predict_batch_flights(request: BatchPredictionRequest):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Toplu tahmin hatası: {str(e)}",
         )
+
+
+# Static UI Montajı (Pegasus Web Arayüzü / flypgs.com)
+if STATIC_DIR.exists():
+    app.mount("/", StaticFiles(directory=str(STATIC_DIR), html=True), name="static")
+

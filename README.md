@@ -127,3 +127,13 @@ Tüm uç noktaları, düşük/yüksek riskli uçuş senaryolarını ve geçersiz
 python scripts/test_api.py
 ```
 *(Canlı bir sunucu test etmek için: `python scripts/test_api.py --url http://127.0.0.1:8000`)*
+
+---
+
+## 🌐 6. Aşama: 1:1 FlyPGS Klonlama & Varlık İndirme (scripts/clone_pegasus.py)
+
+Playwright kütüphanesi kullanarak resmi `https://www.flypgs.com/` sitesini Chromium ile açan, stilleri (.css), ikonları ve fontları `src/ui/static/assets/` dizinine kaydeden ve OCC AI Rötar Tahmin bileşenini flypgs.com DOM yapısına enjekte eden betik:
+
+```bash
+python scripts/clone_pegasus.py
+```

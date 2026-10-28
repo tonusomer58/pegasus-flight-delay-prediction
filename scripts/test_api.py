@@ -185,6 +185,18 @@ def run_tests(base_url: Optional[str] = None):
         test_results.append(("Çoklu Uçuş Tahmini (/batch)", "BAŞARISIZ", res.status_code))
 
     # -------------------------------------------------------------
+    # Test 6: Web Arayüzü (/ - index.html Statik Dosya Kontrolü)
+    # -------------------------------------------------------------
+    print("\n[TEST 6] Pegasus Web Arayüzü (/ - index.html)...")
+    res = request("GET", "/")
+    if res.status_code == 200 and "PEGASUS" in res.text:
+        print("  ✓ Başarılı: Pegasus flypgs.com klonu arayüzü kök URL'de (/) başarıyla sunuluyor.")
+        test_results.append(("Web Arayüzü (/)", "GEÇTİ", res.status_code))
+    else:
+        print(f"  ✗ Başarısız: HTTP {res.status_code} veya HTML içeriği eksik.")
+        test_results.append(("Web Arayüzü (/)", "BAŞARISIZ", res.status_code))
+
+    # -------------------------------------------------------------
     # Sonuç Özeti
     # -------------------------------------------------------------
     print("\n" + "=" * 75)
