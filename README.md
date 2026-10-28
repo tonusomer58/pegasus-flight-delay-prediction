@@ -98,3 +98,32 @@ python scripts/train.py
 * **Precision:** `%29.26`
 * **F1-Score:** `0.4161`
 * **Eğitim Süresi:** ~35 saniye (5.5M train / 1.37M test, n_jobs=-1)
+
+---
+
+## ⚡ 5. Aşama: FastAPI Model Servisi ve Çıkarım Motoru (src/api/)
+
+Eğitilen modeli bellek içi çıkarım için sunan, Pydantic girdi/çıktı doğrulama şemalarına sahip ve otomatik öznitelik dönüşümü (cyclic sin/cos & slot indicators) uygulayan modern REST API servisi:
+
+```bash
+# API Servisini Başlatma (Uvicorn ile)
+uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+* **Swagger UI Dokümantasyonu:** `http://127.0.0.1:8000/docs`
+* **ReDoc Dokümantasyonu:** `http://127.0.0.1:8000/redoc`
+
+### 📡 API Uç Noktaları (Endpoints):
+* `GET /`: Servis karşılama ve temel durum bilgisi.
+* `GET /health`: Modelin bellekteki durumu ve servis çalışma süresi (uptime).
+* `POST /predict`: Tekil uçuş için rötar olasılığı, risk derecesi (`LOW`, `MEDIUM`, `HIGH`) ve operasyonel aksiyon tavsiyesi.
+* `POST /predict/batch`: Çoklu uçuşlar için toplu tahmin ve özet risk istatistikleri.
+
+### 🧪 Otomatik Test ve Doğrulama (scripts/test_api.py):
+
+Tüm uç noktaları, düşük/yüksek riskli uçuş senaryolarını ve geçersiz girdi kontrollerini otomatik test etmek için:
+
+```bash
+python scripts/test_api.py
+```
+*(Canlı bir sunucu test etmek için: `python scripts/test_api.py --url http://127.0.0.1:8000`)*
