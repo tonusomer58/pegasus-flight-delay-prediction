@@ -32,6 +32,7 @@ from src.api.schemas import (
     FlightPredictionResponse,
     HealthResponse,
 )
+from src.api.xai_engine import run_ensemble_quantile_inference
 
 # Logging konfigürasyonu
 logging.basicConfig(
@@ -43,50 +44,50 @@ logger = logging.getLogger("api")
 
 # Dizinler ve Model Yolu
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-MODEL_PATH = PROJECT_ROOT / "saved_models" / "lgbm_delay_model.joblib"
+ENSEMBLE_BUNDLE_PATH = PROJECT_ROOT / "saved_models" / "delay_ensemble_bundle.joblib"
+LEGACY_MODEL_PATH = PROJECT_ROOT / "saved_models" / "lgbm_delay_model.joblib"
 STATIC_DIR = PROJECT_ROOT / "src" / "ui" / "static"
 
 # Global Model Deposu (Lifespan ile yönetilir)
 app_state: Dict = {
-    "model": None,
+    "bundle": None,
     "feature_names": None,
     "model_type": None,
-    "model_metadata": None,
     "start_time": time.time(),
 }
 
 
-def load_ml_model(model_path: Path):
-    """Diskten joblib ile serileştirilmiş modeli ve meta verilerini yükler."""
-    if not model_path.exists():
-        logger.warning("Model dosyası bulunamadı: %s", model_path)
+def load_ml_bundle(bundle_path: Path):
+    """Diskten joblib ile serileştirilmiş Ensemble + Kuantil + XAI paketini yükler."""
+    if not bundle_path.exists():
+        logger.warning("Ensemble model paketi bulunamadı: %s", bundle_path)
         return None
 
     try:
         t0 = time.time()
-        artifact = joblib.load(model_path)
+        bundle = joblib.load(bundle_path)
         elapsed = time.time() - t0
         logger.info(
-            "✓ ML Modeli belleğe yüklendi (%.3fs): Tip=%s, Öznitelikler=%d",
+            "✓ Ensemble + Kuantil + XAI Paketi belleğe yüklendi (%.3fs): Tip=%s, Regresörler=%s, Öznitelikler=%d",
             elapsed,
-            artifact.get("model_type", "unknown").upper(),
-            len(artifact.get("feature_names", [])),
+            bundle.get("model_type", "ENSEMBLE_QUANTILE_SHAP"),
+            list(bundle.get("regressors", {}).keys()),
+            len(bundle.get("feature_names", [])),
         )
-        return artifact
+        return bundle
     except Exception as e:
-        logger.error("Model yüklenirken hata oluştu: %s", e)
+        logger.error("Model paketi yüklenirken hata oluştu: %s", e)
         return None
 
 
 def ensure_model_loaded():
-    """Model henüz belleğe alınmamışsa (örn. lifespan dışı test ortamlarında) yükler."""
-    if app_state.get("model") is None:
-        artifact = load_ml_model(MODEL_PATH)
-        if artifact:
-            app_state["model"] = artifact.get("model")
-            app_state["feature_names"] = artifact.get("feature_names")
-            app_state["model_type"] = artifact.get("model_type", "lgbm")
-            app_state["model_metadata"] = artifact
+    """Model paketi henüz belleğe alınmamışsa (örn. lifespan dışı test ortamlarında) yükler."""
+    if app_state.get("bundle") is None:
+        bundle = load_ml_bundle(ENSEMBLE_BUNDLE_PATH)
+        if bundle:
+            app_state["bundle"] = bundle
+            app_state["feature_names"] = bundle.get("feature_names")
+            app_state["model_type"] = bundle.get("model_type", "ENSEMBLE_QUANTILE_SHAP")
 
 
 @asynccontextmanager
@@ -189,9 +190,9 @@ async def root():
 
 @app.get("/health", response_model=HealthResponse, tags=["Sistem"])
 async def health_check():
-    """Servis ve ML modelinin sağlık durumunu kontrol eder."""
+    """Servis ve ML model paketinin sağlık durumunu kontrol eder."""
     ensure_model_loaded()
-    model_loaded = app_state.get("model") is not None
+    model_loaded = app_state.get("bundle") is not None
     uptime = time.time() - app_state.get("start_time", time.time())
 
     return HealthResponse(
@@ -212,39 +213,37 @@ async def health_check():
 )
 async def predict_flight_delay(request: FlightPredictionRequest):
     """
-    Tek bir uçuş için rötar olasılığını ve risk değerlendirmesini hesaplar.
+    Tek bir uçuş için çoklu regresyon (Ensemble), Kuantil güven aralığı ve
+    TreeSHAP kök sebep analizini hesaplar.
     """
     ensure_model_loaded()
-    model = app_state.get("model")
+    bundle = app_state.get("bundle")
     feature_names = app_state.get("feature_names")
 
-    if not model or not feature_names:
+    if not bundle or not feature_names:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Tahmin modeli henüz belleğe yüklenmedi veya hazır değil.",
+            detail="Tahmin model paketi henüz belleğe yüklenmedi veya hazır değil.",
         )
 
-    # 1. API katmanında anlık özellik dönüşümü
     feat_dict = transform_features(request)
 
-    # 2. Modele girecek öznitelik DataFrame'ini sütun isimleriyle oluşturma
     try:
         input_row = [feat_dict[col] for col in feature_names]
         input_df = pd.DataFrame([input_row], columns=feature_names)
 
-        # 3. Model çıkarımı (Inference)
-        prob_delay = float(model.predict_proba(input_df)[0, 1])
-        prob_delay = round(prob_delay, 4)
-        is_delayed = bool(prob_delay >= 0.50)
-
-        # 4. Risk ve Operasyonel Aksiyon
-        risk_level, recommended_action = determine_risk_and_action(prob_delay)
+        out = run_ensemble_quantile_inference([request], input_df, bundle)[0]
 
         return FlightPredictionResponse(
-            is_delayed=is_delayed,
-            delay_probability=prob_delay,
-            risk_level=risk_level,
-            recommended_action=recommended_action,
+            is_delayed=out["is_delayed"],
+            delay_probability=out["delay_probability"],
+            risk_level=out["risk_level"],
+            recommended_action=out["recommended_action"],
+            delay_min_lower=out["delay_min_lower"],
+            delay_min_upper=out["delay_min_upper"],
+            expected_delay_min=out["expected_delay_min"],
+            delay_display_range=out["delay_display_range"],
+            primary_reasons=out["primary_reasons"],
             flight_number=request.flight_number,
             origin=request.origin,
             dest=request.dest,
@@ -267,16 +266,16 @@ async def predict_flight_delay(request: FlightPredictionRequest):
 )
 async def predict_batch_flights(request: BatchPredictionRequest):
     """
-    Birden fazla uçuş için toplu (batch) rötar tahmini gerçekleştirir.
+    Birden fazla uçuş için toplu (batch) kuantil aralık ve kök sebep tahmini gerçekleştirir.
     """
     ensure_model_loaded()
-    model = app_state.get("model")
+    bundle = app_state.get("bundle")
     feature_names = app_state.get("feature_names")
 
-    if not model or not feature_names:
+    if not bundle or not feature_names:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Tahmin modeli henüz belleğe yüklenmedi veya hazır değil.",
+            detail="Tahmin model paketi henüz belleğe yüklenmedi veya hazır değil.",
         )
 
     if not request.flights:
@@ -295,28 +294,29 @@ async def predict_batch_flights(request: BatchPredictionRequest):
             feature_matrices.append([f_dict[col] for col in feature_names])
 
         X_df = pd.DataFrame(feature_matrices, columns=feature_names)
-        probs = model.predict_proba(X_df)[:, 1]
+        outputs = run_ensemble_quantile_inference(request.flights, X_df, bundle)
 
         predictions: List[FlightPredictionResponse] = []
         delayed_count = 0
         high_risk_count = 0
 
-        for idx, (flight, prob, f_dict) in enumerate(zip(request.flights, probs, feat_dicts)):
-            prob_delay = round(float(prob), 4)
-            is_delayed = bool(prob_delay >= 0.50)
-            risk_level, action = determine_risk_and_action(prob_delay)
-
-            if is_delayed:
+        for flight, out, f_dict in zip(request.flights, outputs, feat_dicts):
+            if out["is_delayed"]:
                 delayed_count += 1
-            if risk_level == "HIGH":
+            if out["risk_level"] == "HIGH":
                 high_risk_count += 1
 
             predictions.append(
                 FlightPredictionResponse(
-                    is_delayed=is_delayed,
-                    delay_probability=prob_delay,
-                    risk_level=risk_level,
-                    recommended_action=action,
+                    is_delayed=out["is_delayed"],
+                    delay_probability=out["delay_probability"],
+                    risk_level=out["risk_level"],
+                    recommended_action=out["recommended_action"],
+                    delay_min_lower=out["delay_min_lower"],
+                    delay_min_upper=out["delay_min_upper"],
+                    expected_delay_min=out["expected_delay_min"],
+                    delay_display_range=out["delay_display_range"],
+                    primary_reasons=out["primary_reasons"],
                     flight_number=flight.flight_number,
                     origin=flight.origin,
                     dest=flight.dest,

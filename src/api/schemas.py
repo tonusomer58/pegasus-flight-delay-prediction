@@ -5,7 +5,7 @@ Pegasus Uçuş Rötar Tespiti API - Pydantic Veri Doğrulama ve Yanıt Şemalar�
 """
 
 from datetime import datetime
-from typing import Any, Dict, List, Literal, Optional
+from typing import Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 
 
@@ -88,17 +88,17 @@ class FlightPredictionRequest(BaseModel):
 
 
 class FlightPredictionResponse(BaseModel):
-    """Tekil bir uçuş için rötar tahmin sonuç şeması."""
+    """Tekil bir uçuş için çoklu regresyon, kuantil güven aralığı ve kök sebep yanıt şeması."""
 
     is_delayed: bool = Field(
         ...,
-        description="Tahmin edilen rötar durumu (True: >=15 dk gecikmeli, False: Zamanında)",
+        description="Tahmin edilen rötar durumu (True: >=15 dk gecikmeli veya P >= 0.50, False: Zamanında)",
     )
     delay_probability: float = Field(
         ...,
         ge=0.0,
         le=1.0,
-        description="0.00 ile 1.00 arasında rötar olasılığı skoru",
+        description="0.00 ile 1.00 arasında kalibre edilmiş rötar olasılığı skoru",
     )
     risk_level: Literal["LOW", "MEDIUM", "HIGH"] = Field(
         ...,
@@ -107,6 +107,41 @@ class FlightPredictionResponse(BaseModel):
     recommended_action: str = Field(
         ...,
         description="Havayolu operasyon merkezine (OCC) yönelik eyleme dönüştürülebilir tavsiye",
+    )
+
+    # Kuantil Regresyon & Ensemble Dakika Tahmin Alanları
+    delay_min_lower: int = Field(
+        ...,
+        ge=0,
+        description="Kuantil Regresyon (alpha=0.15) ile tahmin edilen alt gecikme sınırı (dakika)",
+        examples=[24],
+    )
+    delay_min_upper: int = Field(
+        ...,
+        ge=0,
+        description="Kuantil Regresyon (alpha=0.85) ile tahmin edilen üst gecikme sınırı (dakika)",
+        examples=[31],
+    )
+    expected_delay_min: int = Field(
+        ...,
+        ge=0,
+        description="Ensemble + Medyan modelleri ile hesaplanan nokta atışı beklenen gecikme süresi (dakika)",
+        examples=[27],
+    )
+    delay_display_range: str = Field(
+        ...,
+        description="Kullanıcı arayüzü için dar güven aralığı etiketi (örn. '+24 - 31 dk' veya '0 - 8 dk')",
+        examples=["+24 - 31 dk"],
+    )
+    primary_reasons: List[str] = Field(
+        default_factory=list,
+        description="TreeSHAP (pred_contrib=True) tabanlı en etkili operasyonel rötar kök sebepleri",
+        examples=[
+            [
+                "Günün ilerleyen saatlerindeki zincirleme rotasyon (Turnaround Cascade) etkisi (%46 etki)",
+                "Kalkış meydanı saatlik slot ve pist yoğunluğu (%32 etki)",
+            ]
+        ],
     )
 
     # Meta veriler ve girdi yansıması
@@ -149,7 +184,7 @@ class HealthResponse(BaseModel):
 
     status: str = Field(..., description="Servis çalışma durumu ('healthy', 'degraded')")
     model_loaded: bool = Field(..., description="ML modelinin bellekte hazır olup olmadığı")
-    model_type: Optional[str] = Field(None, description="Yüklenen model türü (örn. LGBM, XGBoost)")
+    model_type: Optional[str] = Field(None, description="Yüklenen model türü (örn. ENSEMBLE_QUANTILE_SHAP)")
     features_count: Optional[int] = Field(None, description="Beklenen öznitelik sayısı")
     feature_names: Optional[List[str]] = Field(None, description="Modele giren öznitelik listesi")
     uptime_seconds: float = Field(..., description="API servisinin ayakta kalma süresi (saniye)")
